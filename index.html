@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Defense Monitoring System</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --panel: #12121a;
+      --panel-2: #171722;
+      --border: #2a2a3a;
+      --text: #f3f4f6;
+      --muted: #a1a1b5;
+      --accent: #00d2ff;
+      --accent-2: #6c63ff;
+      --success: #1dd1a1;
+      --warning: #feca57;
+      --danger: #ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(0,210,255,0.08), transparent 25%),
+        radial-gradient(circle at top left, rgba(108,99,255,0.08), transparent 25%),
+        linear-gradient(180deg, #07070a 0%, #0b0b0f 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: min(1400px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      background: rgba(10, 10, 15, 0.75);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.03);
+      transition: 0.25s ease;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a:hover {
+      border-color: rgba(0,210,255,0.35);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      padding: 58px 0 30px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero-card, .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -80px;
+      top: -80px;
+      background: radial-gradient(circle, rgba(0,210,255,0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(0,210,255,0.1);
+      color: #9feeff;
+      border: 1px solid rgba(0,210,255,0.25);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-card h2 {
+      font-size: 2rem;
+      margin-bottom: 14px;
+    }
+
+    .hero-card p {
+      color: var(--muted);
+      max-width: 850px;
+      margin-bottom: 20px;
+    }
+
+    .hero-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .mini-feature {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .mini-feature h4 {
+      margin-bottom: 8px;
+      font-size: 0.98rem;
+    }
+
+    .mini-feature p {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .score-panel {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+    }
+
+    .score-header {
+      margin-bottom: 24px;
+    }
+
+    .score-header h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .score-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .big-score {
+      text-align: center;
+      margin: 10px 0 20px;
+    }
+
+    .big-score .circle {
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        conic-gradient(var(--danger) 0deg, var(--danger) 100deg, rgba(255,255,255,0.08) 100deg 360deg);
+      position: relative;
+    }
+
+    .big-score .circle::before {
+      content: "";
+      position: absolute;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: #0f0f15;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .big-score .circle span {
+      position: relative;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .risk-label {
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+
+    section {
+      padding: 18px 0 22px;
+    }
+
+    .section-title {
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title h3 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .section-title p {
+      color: var(--muted);
+      max-width: 880px;
+      font-size: 0.95rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stat-card {
+      padding: 22px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card small {
+      color: var(--muted);
+      display: block;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.72rem;
+    }
+
+    .stat-card h4 {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .stat-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .panel h4 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .panel p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.92rem;
+      color: #d8d8e5;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: #0f0f15;
+      border: 1px solid #2c2c3b;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      outline: none;
+      transition: 0.2s ease;
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: rgba(0,210,255,0.45);
+      box-shadow: 0 0 0 3px rgba(0,210,255,0.08);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: bold;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.96;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .result-box h5 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill.normal {
+      background: rgba(29,209,161,0.15);
+      color: #8ff0d4;
+      border: 1px solid rgba(29,209,161,0.25);
+    }
+
+    .pill.suspicious {
+      background: rgba(254,202,87,0.15);
+      color: #ffe08a;
+      border: 1px solid rgba(254,202,87,0.25);
+    }
+
+    .pill.critical {
+      background: rgba(255,107,107,0.15);
+      color: #ff9f9f;
+      border: 1px solid rgba(255,107,107,0.25);
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+      transition: width 0.4s ease;
+    }
+
+    .reason-list {
+      margin-top: 14px;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .reason-list li {
+      margin-bottom: 8px;
+    }
+
+    .alerts-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .alert-item {
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .alert-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .alert-item p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .bars {
+      display: grid;
+      gap: 16px;
+    }
+
+    .bar-item {
+      display: grid;
+      gap: 8px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    thead {
+      background: rgba(255,255,255,0.04);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.94rem;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .status {
+      font-weight: bold;
+    }
+
+    .status.normal { color: var(--success); }
+    .status.suspicious { color: var(--warning); }
+    .status.critical { color: var(--danger); }
+
+    .footer {
+      padding: 28px 0 40px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 1100px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid,
+      .grid-2,
+      .hero-features {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .stats-grid,
+      .grid-2,
+      .hero-features,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card h2 {
+        font-size: 1.6rem;
+      }
+
+      .big-score .circle {
+        width: 145px;
+        height: 145px;
+      }
+
+      .big-score .circle::before {
+        width: 108px;
+        height: 108px;
+      }
+
+      th, td {
+        font-size: 0.85rem;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <h1>Cyber Defense Monitoring System</h1>
+        <span>Mini SIEM + Insider Threat Detection + Network Attack Monitoring</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#network">Network Detection</a>
+        <a href="#insider">Insider Threat</a>
+        <a href="#alerts">Threat Alerts</a>
+        <a href="#logs">Event Logs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="overview">
+      <div class="hero-card">
+        <div class="badge">Advanced Security Monitoring Prototype</div>
+        <h2>Unified Cyber Defense Platform for Security Visibility and Threat Detection</h2>
+        <p>
+          The Cyber Defense Monitoring System is a professional prototype designed to simulate the core
+          capabilities of modern enterprise security platforms. It combines a Mini SIEM dashboard,
+          network attack detection, insider threat analysis, and centralized alert management into one
+          unified interface. The goal of the system is to monitor security activity, identify suspicious
+          patterns, calculate risk levels, and support better security awareness inside an organization.
+        </p>
+
+        <div class="hero-features">
+          <div class="mini-feature">
+            <h4>Mini SIEM Dashboard</h4>
+            <p>Centralized overview of security events, suspicious activity, threat counts, and operational status.</p>
+          </div>
+          <div class="mini-feature">
+            <h4>Network Attack Detection</h4>
+            <p>Evaluates suspicious traffic indicators such as failed logins, port scanning, and unusual connection volume.</p>
+          </div>
+          <div class="mini-feature">
+            <h4>Insider Threat Monitoring</h4>
+            <p>Analyzes employee behavior including access to sensitive files, unusual logins, and abnormal download activity.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-panel panel">
+        <div class="score-header">
+          <h3>Global Threat Posture</h3>
+          <p>Overall risk score based on the combined results from network analysis, insider threat monitoring, and triggered alerts.</p>
+        </div>
+
+        <div class="big-score">
+          <div class="circle" id="globalCircle">
+            <span id="globalScoreText">42%</span>
+          </div>
+          <div class="risk-label" id="globalRiskLabel">Moderate Risk Level</div>
+        </div>
+
+        <div class="summary-list">
+          <div class="summary-item">
+            <span>Active Alerts</span>
+            <strong id="summaryAlerts">4</strong>
+          </div>
+          <div class="summary-item">
+            <span>Critical Threats</span>
+            <strong id="summaryCritical">1</strong>
+          </div>
+          <div class="summary-item">
+            <span>Suspicious Events</span>
+            <strong id="summarySuspicious">6</strong>
+          </div>
+          <div class="summary-item">
+            <span>Monitored Sources</span>
+            <strong>Network / User / Logs</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <div class="section-title">
+        <div>
+          <h3>Security Dashboard</h3>
+          <p>
+            This dashboard provides a quick overview of the current monitoring state of the simulated environment.
+            It highlights security visibility across authentication events, suspicious behavior, critical alerts,
+            and detected anomalies.
+          </p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <small>Total Security Events</small>
+          <h4 id="totalEvents">132</h4>
+          <p>Combined activity from logs, network indicators, and user behavior analysis.</p>
+        </div>
+        <div class="stat-card">
+          <small>Threat Alerts</small>
+          <h4 id="totalThreats">4</h4>
+          <p>Alerts generated based on suspicious patterns and calculated risk conditions.</p>
+        </div>
+        <div class="stat-card">
+          <small>Normal Activities</small>
+          <h4 id="normalEvents">118</h4>
+          <p>Events categorized as normal or expected according to current rule-based analysis.</p>
+        </div>
+        <div class="stat-card">
+          <small>Current Status</small>
+          <h4 id="systemStatus">Monitoring</h4>
+          <p>The monitoring engine is active and continuously evaluating input across modules.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="network">
+      <div class="section-title">
+        <div>
+          <h3>Network Attack Detection Module</h3>
+          <p>
+            This module simulates network-level attack detection by analyzing login failures, port scan behavior,
+            suspicious connection spikes, and unusual access patterns. It helps identify activity often associated
+            with reconnaissance, brute-force attempts, or unauthorized network probing.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h4>Analyze Network Activity</h4>
+          <p>Enter network behavior indicators to simulate detection of suspicious or malicious activity inside the monitored environment.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="failedLogins">Failed Login Attempts</label>
+              <input type="number" id="failedLogins" value="4" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="openPorts">Scanned/Open Ports</label>
+              <input type="number" id="openPorts" value="18" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="connections">Suspicious Connection Volume</label>
+              <input type="number" id="connections" value="45" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="trafficTime">Activity Time</label>
+              <select id="trafficTime">
+                <option value="business">Business Hours</option>
+                <option value="after">After Hours</option>
+                <option value="late">Late Night</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="sourceIp">Source IP or Host Identifier</label>
+              <input type="text" id="sourceIp" value="192.168.1.45" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" onclick="analyzeNetwork()">Analyze Network Threat</button>
+            <button class="btn-secondary" onclick="fillNetworkScenario()">Load Attack Scenario</button>
+          </div>
+
+          <div class="result-box" id="networkResultBox">
+            <h5>Network Analysis Result</h5>
+            <span class="pill suspicious" id="networkBadge">Suspicious Activity</span>
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span>Network Risk Score</span>
+                <span id="networkScoreText">48%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="networkBar" style="width:48%"></div>
+              </div>
+            </div>
+            <ul class="reason-list" id="networkReasons">
+              <li>Multiple failed login attempts increase the possibility of brute-force activity.</li>
+              <li>Elevated number of scanned or exposed ports may indicate reconnaissance behavior.</li>
+              <li>Moderate connection volume suggests suspicious but not yet critical activity.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h4>Network Detection Indicators</h4>
+          <p>The bars below visualize major indicators used to estimate the current threat level within the network monitoring module.</p>
+
+          <div class="bars">
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>Authentication Failures</span>
+                <span id="barFailLabel">40%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barFail" style="width:40%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>Port Scan Exposure</span>
+                <span id="barPortLabel">36%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barPort" style="width:36%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>Connection Anomaly</span>
+                <span id="barConnLabel">52%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barConn" style="width:52%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>After-Hours Risk</span>
+                <span id="barTimeLabel">20%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barTime" style="width:20%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="insider">
+      <div class="section-title">
+        <div>
+          <h3>Insider Threat Detection Module</h3>
+          <p>
+            This module simulates behavioral monitoring inside an organization. It evaluates employee activities
+            such as excessive downloads, sensitive file access, unusual login timing, and repeated unauthorized behavior.
+            The goal is to identify patterns that may indicate misuse, negligence, or insider threat behavior.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h4>Analyze Employee Behavior</h4>
+          <p>Provide the monitored user activity values to estimate whether the behavior is normal, suspicious, or high risk.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="employeeName">Employee Name</label>
+              <input type="text" id="employeeName" value="Ahmed Alotaibi" />
+            </div>
+            <div class="form-group">
+              <label for="loginTime">Login Time</label>
+              <select id="loginTime">
+                <option value="normal">Normal Working Hours</option>
+                <option value="unusual">Unusual Evening Time</option>
+                <option value="midnight">Midnight / Early Morning</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="downloads">Files Downloaded</label>
+              <input type="number" id="downloads" value="35" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="sensitiveAccess">Sensitive File Access</label>
+              <select id="sensitiveAccess">
+                <option value="no">No</option>
+                <option value="yes" selected>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="usbUsage">USB Device Usage</label>
+              <select id="usbUsage">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="privilegeAttempts">Unauthorized Access Attempts</label>
+              <input type="number" id="privilegeAttempts" value="2" min="0" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" onclick="analyzeInsider()">Analyze Insider Threat</button>
+            <button class="btn-secondary" onclick="fillInsiderScenario()">Load High-Risk User</button>
+          </div>
+
+          <div class="result-box" id="insiderResultBox">
+            <h5>Behavior Analysis Result</h5>
+            <span class="pill suspicious" id="insiderBadge">Suspicious Behavior</span>
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span>Insider Risk Score</span>
+                <span id="insiderScoreText">54%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="insiderBar" style="width:54%"></div>
+              </div>
+            </div>
+            <ul class="reason-list" id="insiderReasons">
+              <li>Access to sensitive files raises the behavioral risk profile.</li>
+              <li>Downloaded files exceed normal baseline activity for a standard user.</li>
+              <li>Repeated unauthorized access attempts suggest suspicious intent or policy violations.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h4>Behavioral Risk Indicators</h4>
+          <p>These indicators summarize the most relevant factors that contribute to insider threat scoring and alert generation.</p>
+
+          <div class="bars">
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>Download Volume Risk</span>
+                <span id="barDownloadLabel">46%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barDownload" style="width:46%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>Sensitive Access Risk</span>
+                <span id="barSensitiveLabel">75%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barSensitive" style="width:75%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>Privilege Abuse Indicator</span>
+                <span id="barPrivilegeLabel">30%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barPrivilege" style="width:30%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>Time-Based Anomaly</span>
+                <span id="barBehaviorTimeLabel">20%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barBehaviorTime" style="width:20%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="alerts">
+      <div class="section-title">
+        <div>
+          <h3>Threat Alerts and Security Notifications</h3>
+          <p>
+            The alerting module provides summarized notifications generated from the combined security analytics engine.
+            Alerts are classified based on risk and explain what kind of threat pattern has been observed.
+          </p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="alerts-list" id="alertsList">
+          <div class="alert-item">
+            <div class="alert-top">
+              <strong>Brute Force Activity Suspected</strong>
+              <span class="pill critical">Critical</span>
+            </div>
+            <p>Repeated authentication failures were detected from a single source in a short period of time.</p>
+          </div>
+
+          <div class="alert-item">
+            <div class="alert-top">
+              <strong>Abnormal File Access Behavior</strong>
+              <span class="pill suspicious">Suspicious</span>
+            </div>
+            <p>A monitored user accessed sensitive resources and downloaded more files than the expected normal baseline.</p>
+          </div>
+
+          <div class="alert-item">
+            <div class="alert-top">
+              <strong>After-Hours Network Activity</strong>
+              <span class="pill suspicious">Suspicious</span>
+            </div>
+            <p>Security-relevant activity was observed outside normal operating hours, increasing anomaly probability.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="logs">
+      <div class="section-title">
+        <div>
+          <h3>Security Event Logs</h3>
+          <p>
+            This table represents a simulated security event repository. It stores security-relevant observations
+            from the platform and helps analysts review suspicious activity in one place, similar to a small SIEM log view.
+          </p>
+        </div>
+      </div>
+
+      <div class="panel" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Source</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Severity</th>
+            </tr>
+          </thead>
+          <tbody id="logsTable">
+            <tr>
+              <td>2026-03-12 08:20</td>
+              <td>192.168.1.45</td>
+              <td>Network</td>
+              <td>Multiple failed login attempts detected from monitored host.</td>
+              <td class="status suspicious">Suspicious</td>
+            </tr>
+            <tr>
+              <td>2026-03-12 09:10</td>
+              <td>Ahmed Alotaibi</td>
+              <td>Insider Behavior</td>
+              <td>Access to sensitive files detected with elevated download volume.</td>
+              <td class="status suspicious">Suspicious</td>
+            </tr>
+            <tr>
+              <td>2026-03-12 10:05</td>
+              <td>SIEM Engine</td>
+              <td>Correlation</td>
+              <td>Correlated event raised due to overlapping risk indicators across modules.</td>
+              <td class="status normal">Normal</td>
+            </tr>
+            <tr>
+              <td>2026-03-12 10:18</td>
+              <td>192.168.1.45</td>
+              <td>Reconnaissance</td>
+              <td>Port scanning behavior exceeded expected operational threshold.</td>
+              <td class="status critical">Critical</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      Cyber Defense Monitoring System — Professional Cybersecurity Prototype
+    </div>
+  </main>
+
+  <script>
+    let networkRisk = 48;
+    let insiderRisk = 54;
+
+    function classifyRisk(score) {
+      if (score >= 75) return { label: "Critical Risk", className: "critical" };
+      if (score >= 40) return { label: "Suspicious Activity", className: "suspicious" };
+      return { label: "Normal Activity", className: "normal" };
+    }
+
+    function setPill(elementId, score) {
+      const el = document.getElementById(elementId);
+      const data = classifyRisk(score);
+      el.className = "pill " + data.className;
+      el.textContent = data.label;
+    }
+
+    function updateGlobalScore() {
+      const total = Math.round((networkRisk + insiderRisk) / 2);
+      const globalText = document.getElementById("globalScoreText");
+      const globalLabel = document.getElementById("globalRiskLabel");
+      const circle = document.getElementById("globalCircle");
+
+      globalText.textContent = total + "%";
+
+      let riskText = "Low Risk Level";
+      if (total >= 75) riskText = "Critical Risk Level";
+      else if (total >= 40) riskText = "Moderate Risk Level";
+
+      globalLabel.textContent = riskText;
+
+      circle.style.background = `conic-gradient(
+        ${total >= 75 ? '#ff6b6b' : total >= 40 ? '#feca57' : '#1dd1a1'} 0deg,
+        ${total >= 75 ? '#ff6b6b' : total >= 40 ? '#feca57' : '#1dd1a1'} ${total * 3.6}deg,
+        rgba(255,255,255,0.08) ${total * 3.6}deg 360deg
+      )`;
+
+      const threats = total >= 75 ? 6 : total >= 40 ? 4 : 2;
+      const critical = total >= 75 ? 3 : total >= 40 ? 1 : 0;
+      const suspicious = total >= 75 ? 9 : total >= 40 ? 6 : 2;
+
+      document.getElementById("summaryAlerts").textContent = threats;
+      document.getElementById("summaryCritical").textContent = critical;
+      document.getElementById("summarySuspicious").textContent = suspicious;
+
+      document.getElementById("totalThreats").textContent = threats;
+      document.getElementById("normalEvents").textContent = Math.max(132 - threats * 3, 96);
+    }
+
+    function addLog(source, category, description, severity) {
+      const table = document.getElementById("logsTable");
+      const row = document.createElement("tr");
+      const now = new Date();
+      const timestamp = now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0") + " " +
+        String(now.getHours()).padStart(2, "0") + ":" +
+        String(now.getMinutes()).padStart(2, "0");
+
+      row.innerHTML = `
+        <td>${timestamp}</td>
+        <td>${source}</td>
+        <td>${category}</td>
+        <td>${description}</td>
+        <td class="status ${severity.toLowerCase()}">${severity}</td>
+      `;
+      table.prepend(row);
+    }
+
+    function addAlert(title, level, text) {
+      const alerts = document.getElementById("alertsList");
+      const div = document.createElement("div");
+      div.className = "alert-item";
+      div.innerHTML = `
+        <div class="alert-top">
+          <strong>${title}</strong>
+          <span class="pill ${level.toLowerCase()}">${level}</span>
+        </div>
+        <p>${text}</p>
+      `;
+      alerts.prepend(div);
+    }
+
+    function analyzeNetwork() {
+      const failedLogins = parseInt(document.getElementById("failedLogins").value) || 0;
+      const openPorts = parseInt(document.getElementById("openPorts").value) || 0;
+      const connections = parseInt(document.getElementById("connections").value) || 0;
+      const trafficTime = document.getElementById("trafficTime").value;
+      const sourceIp = document.getElementById("sourceIp").value || "Unknown Source";
+
+      let score = 0;
+      let reasons = [];
+
+      if (failedLogins >= 3) {
+        score += 20;
+        reasons.push("Multiple authentication failures suggest possible password guessing or brute-force behavior.");
+      }
+      if (failedLogins >= 8) {
+        score += 15;
+        reasons.push("A high number of failed logins significantly raises the likelihood of a targeted access attempt.");
+      }
+
+      if (openPorts >= 10) {
+        score += 18;
+        reasons.push("An elevated number of scanned or open ports may indicate reconnaissance or attack surface mapping.");
+      }
+      if (openPorts >= 30) {
+        score += 14;
+        reasons.push("Excessive port exposure increases the possibility of active probing or unauthorized scanning.");
+      }
+
+      if (connections >= 40) {
+        score += 18;
+        reasons.push("A spike in suspicious connection volume may indicate abnormal communication patterns or automated activity.");
+      }
+      if (connections >= 80) {
+        score += 12;
+        reasons.push("Heavy network activity from a monitored source strengthens the anomaly score and operational concern.");
+      }
+
+      if (trafficTime === "after") {
+        score += 10;
+        reasons.push("After-hours activity introduces a timing anomaly and should be reviewed for legitimacy.");
+      }
+      if (trafficTime === "late") {
+        score += 18;
+        reasons.push("Late-night activity is a stronger anomaly indicator in network attack monitoring.");
+      }
+
+      if (score > 100) score = 100;
+      networkRisk = score;
+
+      document.getElementById("networkScoreText").textContent = score + "%";
+      document.getElementById("networkBar").style.width = score + "%";
+      document.getElementById("networkReasons").innerHTML = reasons.map(r => `<li>${r}</li>`).join("") || "<li>No strong indicators were detected. Current activity appears normal.</li>";
+      setPill("networkBadge", score);
+
+      document.getElementById("barFail").style.width = Math.min(failedLogins * 8, 100) + "%";
+      document.getElementById("barFailLabel").textContent = Math.min(failedLogins * 8, 100) + "%";
+
+      document.getElementById("barPort").style.width = Math.min(openPorts * 2.5, 100) + "%";
+      document.getElementById("barPortLabel").textContent = Math.min(openPorts * 2.5, 100) + "%";
+
+      document.getElementById("barConn").style.width = Math.min(connections * 1.2, 100) + "%";
+      document.getElementById("barConnLabel").textContent = Math.min(connections * 1.2, 100) + "%";
+
+      const timeRisk = trafficTime === "business" ? 15 : trafficTime === "after" ? 45 : 75;
+      document.getElementById("barTime").style.width = timeRisk + "%";
+      document.getElementById("barTimeLabel").textContent = timeRisk + "%";
+
+      const level = classifyRisk(score);
+      addLog(sourceIp, "Network", "Network threat analysis executed with calculated risk score of " + score + "%.", level.label.includes("Critical") ? "Critical" : level.label.includes("Suspicious") ? "Suspicious" : "Normal");
+
+      if (score >= 75) {
+        addAlert("Critical Network Threat Detected", "Critical", "The analyzed network activity indicates strong signs of hostile behavior including failed logins, scanning patterns, or anomalous connection activity.");
+      } else if (score >= 40) {
+        addAlert("Suspicious Network Activity", "Suspicious", "The system detected unusual network indicators that require analyst review and correlation with other events.");
+      }
+
+      updateGlobalScore();
+    }
+
+    function analyzeInsider() {
+      const employeeName = document.getElementById("employeeName").value || "Unknown Employee";
+      const loginTime = document.getElementById("loginTime").value;
+      const downloads = parseInt(document.getElementById("downloads").value) || 0;
+      const sensitiveAccess = document.getElementById("sensitiveAccess").value;
+      const usbUsage = document.getElementById("usbUsage").value;
+      const privilegeAttempts = parseInt(document.getElementById("privilegeAttempts").value) || 0;
+
+      let score = 0;
+      let reasons = [];
+
+      if (downloads >= 20) {
+        score += 16;
+        reasons.push("File download volume exceeds standard low-risk behavior and may indicate bulk data collection.");
+      }
+      if (downloads >= 60) {
+        score += 18;
+        reasons.push("Excessive downloads significantly increase concern for potential data exfiltration or misuse.");
+      }
+
+      if (sensitiveAccess === "yes") {
+        score += 24;
+        reasons.push("Access to sensitive files is a high-value indicator in insider threat monitoring.");
+      }
+
+      if (usbUsage === "yes") {
+        score += 14;
+        reasons.push("USB usage may create additional data movement risk and should be monitored closely.");
+      }
+
+      if (privilegeAttempts >= 1) {
+        score += 12;
+        reasons.push("Unauthorized or repeated privilege access attempts suggest policy violations or suspicious intent.");
+      }
+      if (privilegeAttempts >= 4) {
+        score += 12;
+        reasons.push("Repeated privilege abuse attempts increase the confidence of insider threat suspicion.");
+      }
+
+      if (loginTime === "unusual") {
+        score += 10;
+        reasons.push("User activity outside standard hours creates a time-based anomaly.");
+      }
+      if (loginTime === "midnight") {
+        score += 18;
+        reasons.push("Midnight or early-morning access is strongly anomalous in most employee behavior baselines.");
+      }
+
+      if (score > 100) score = 100;
+      insiderRisk = score;
+
+      document.getElementById("insiderScoreText").textContent = score + "%";
+      document.getElementById("insiderBar").style.width = score + "%";
+      document.getElementById("insiderReasons").innerHTML = reasons.map(r => `<li>${r}</li>`).join("") || "<li>No abnormal behavior was detected. Current user activity appears normal.</li>";
+      setPill("insiderBadge", score);
+
+      document.getElementById("barDownload").style.width = Math.min(downloads * 1.6, 100) + "%";
+      document.getElementById("barDownloadLabel").textContent = Math.min(downloads * 1.6, 100) + "%";
+
+      const sensitiveRisk = sensitiveAccess === "yes" ? 80 : 15;
+      document.getElementById("barSensitive").style.width = sensitiveRisk + "%";
+      document.getElementById("barSensitiveLabel").textContent = sensitiveRisk + "%";
+
+      document.getElementById("barPrivilege").style.width = Math.min(privilegeAttempts * 20, 100) + "%";
+      document.getElementById("barPrivilegeLabel").textContent = Math.min(privilegeAttempts * 20, 100) + "%";
+
+      const timeRisk = loginTime === "normal" ? 15 : loginTime === "unusual" ? 45 : 80;
+      document.getElementById("barBehaviorTime").style.width = timeRisk + "%";
+      document.getElementById("barBehaviorTimeLabel").textContent = timeRisk + "%";
+
+      const level = classifyRisk(score);
+      addLog(employeeName, "Insider Behavior", "Behavior analysis executed with calculated insider risk score of " + score + "%.", level.label.includes("Critical") ? "Critical" : level.label.includes("Suspicious") ? "Suspicious" : "Normal");
+
+      if (score >= 75) {
+        addAlert("Potential Insider Threat Detected", "Critical", "Behavioral analytics indicate a high-risk user profile based on sensitive access, unusual timing, and excessive activity.");
+      } else if (score >= 40) {
+        addAlert("Suspicious User Behavior", "Suspicious", "The monitored user shows behavior patterns that differ from a normal baseline and require follow-up review.");
+      }
+
+      updateGlobalScore();
+    }
+
+    function fillNetworkScenario() {
+      document.getElementById("failedLogins").value = 11;
+      document.getElementById("openPorts").value = 34;
+      document.getElementById("connections").value = 88;
+      document.getElementById("trafficTime").value = "late";
+      document.getElementById("sourceIp").value = "10.10.4.23";
+    }
+
+    function fillInsiderScenario() {
+      document.getElementById("employeeName").value = "Sara Alharbi";
+      document.getElementById("loginTime").value = "midnight";
+      document.getElementById("downloads").value = 95;
+      document.getElementById("sensitiveAccess").value = "yes";
+      document.getElementById("usbUsage").value = "yes";
+      document.getElementById("privilegeAttempts").value = 5;
+    }
+
+    updateGlobalScore();
+  </script>
+</body>
+</html>
